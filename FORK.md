@@ -3,6 +3,9 @@
 - Upstream: [alacritty/alacritty](https://github.com/alacritty/alacritty).
 - Base: `94e7c8874e526b1e67b349d9ba30ddf81669119e`
   (Alacritty 0.17.0; terminal library 0.26.0).
+- Merged upstream `master` through `791efff6d74c66bee390c259e322626ca93aadb6`
+  (0.18.0-dev; terminal library 0.26.1-dev), which bounds zero-width
+  characters per cell and the Kitty keyboard mode stack.
 - Original library archive SHA-256:
   `bda177466b9524d59f1b12f0dd30b68696788e9992a7e959021c4a0ed96fcf59`.
 - Branch: `enzim`.
@@ -29,7 +32,7 @@ Upstream unit tests and reference recordings remain in the fork.
 
 ## Dependency source
 
-The terminal library pins enzim-vte at `f5f7428ba191d725eccfb2341ec129cfa89b722c`.
+The terminal library pins enzim-vte at `1550d0caed0261c0cc5121ad08af7167051a56e4`.
 The dependency uses the public GitHub source; no local checkout is required.
 
 ## Maintenance
