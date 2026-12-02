@@ -11,9 +11,6 @@
 - Branch: `enzim`.
 - Terminal library license: Apache-2.0, including local modifications.
 
-Upstream ancestry, workspace components and attribution are unchanged.
-Functional changes are separate commits. Documentation, repository metadata and
-the VTE source pin are maintained separately.
 
 ## Local changes
 
@@ -26,9 +23,8 @@ the VTE source pin are maintained separately.
    non-ASCII character sets and overlapping wide characters use character input.
    Cursor, wrapping and scrolling behavior are preserved.
 
-The bulk-input commit includes a deterministic comparison against per-character
-input through wrapping, scrolling, insert mode, character sets and wide glyphs.
-Upstream unit tests and reference recordings remain in the fork.
+The bulk-input tests compare row-sized and per-character input across wrapping,
+scrolling, insert mode, character sets and wide glyphs.
 
 ## Dependency source
 
@@ -40,4 +36,4 @@ The dependency uses the public GitHub source; no local checkout is required.
 Keep package identity `alacritty_terminal` and upstream license notices. Compare
 local patches when updating, and remove them when upstream provides equivalent
 behavior and consumers have migrated. Keep the VTE source pin aligned with the
-bulk-input API. No app-private build limits or credentials belong in this fork.
+bulk-input API.

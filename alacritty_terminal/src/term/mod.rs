@@ -979,28 +979,25 @@ impl<T> Term<T> {
         self.damage_cursor();
     }
 
-    /// enzimOS: [`Handler::input`] for a character whose display width the
-    /// caller already looked up (`c.width()`), so it is not looked up twice.
+    /// Writes a character using its precomputed display width in cells.
+    /// A width of `None` skips the character.
     #[inline]
     pub fn input_width(&mut self, c: char, width: Option<usize>)
     where
         T: EventListener,
     {
-        // Number of cells the char will occupy.
         let width = match width {
             Some(width) => width,
             None => return,
         };
 
-        // Handle zero-width characters.
         if width == 0 {
-            // Get previous column.
             let mut column = self.grid.cursor.point.column;
             if !self.grid.cursor.input_needs_wrap {
                 column.0 = column.saturating_sub(1);
             }
 
-            // Put zerowidth characters over first fullwidth character cell.
+            // Combining marks belong to the wide glyph's leading cell.
             let line = self.grid.cursor.point.line;
             if self.grid[line][column].flags.contains(Flags::WIDE_CHAR_SPACER) {
                 column.0 = column.saturating_sub(1);
@@ -1010,12 +1007,10 @@ impl<T> Term<T> {
             return;
         }
 
-        // Move cursor to next line.
         if self.grid.cursor.input_needs_wrap {
             self.wrapline();
         }
 
-        // If in insert mode, first shift cells to the right.
         let columns = self.columns();
         if self.mode.contains(TermMode::INSERT) && self.grid.cursor.point.column + width < columns {
             let line = self.grid.cursor.point.line;
@@ -1032,24 +1027,21 @@ impl<T> Term<T> {
         } else {
             if self.grid.cursor.point.column + 1 >= columns {
                 if self.mode.contains(TermMode::LINE_WRAP) {
-                    // Insert placeholder before wide char if glyph does not fit in this row.
                     self.grid.cursor.template.flags.insert(Flags::LEADING_WIDE_CHAR_SPACER);
                     self.write_at_cursor(' ');
                     self.grid.cursor.template.flags.remove(Flags::LEADING_WIDE_CHAR_SPACER);
                     self.wrapline();
                 } else {
-                    // Prevent out of bounds crash when linewrapping is disabled.
+                    // A wide glyph needs two cells on the same row.
                     self.grid.cursor.input_needs_wrap = true;
                     return;
                 }
             }
 
-            // Write full width glyph to current cursor cell.
             self.grid.cursor.template.flags.insert(Flags::WIDE_CHAR);
             self.write_at_cursor(c);
             self.grid.cursor.template.flags.remove(Flags::WIDE_CHAR);
 
-            // Write spacer to cell following the wide glyph.
             self.grid.cursor.point.column += 1;
             self.grid.cursor.template.flags.insert(Flags::WIDE_CHAR_SPACER);
             self.write_at_cursor(' ');
@@ -1147,10 +1139,7 @@ impl<T: EventListener> Handler for Term<T> {
         self.input_width(c, c.width());
     }
 
-    /// enzimOS: a run of printable ASCII written a row at a time, exactly as
-    /// one [`Self::input`] per character writes it. Insert mode, a mapping
-    /// charset, or a wide character among the cells written (whose removal
-    /// touches its neighbours) take the per-character path.
+    /// Writes printable ASCII with the same effects as one input call per character.
     #[inline]
     fn input_ascii(&mut self, text: &str) {
         let bytes = text.as_bytes();
@@ -1176,7 +1165,7 @@ impl<T: EventListener> Handler for Term<T> {
                 .iter()
                 .any(|cell| cell.flags.intersects(wide))
             {
-                // Per character, as `input` does; the next row starts afresh.
+                // Replacing a wide glyph can change cells outside the write span.
                 let c = bytes[start] as char;
                 self.input(c);
                 start += 1;

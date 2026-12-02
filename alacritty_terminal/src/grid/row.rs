@@ -104,9 +104,8 @@ impl<T> Row<T> {
         self.inner.len()
     }
 
-    /// enzimOS: how many cells from the start may have been written since the
-    /// row was last reset. Every cell from here on is a reset cell with the
-    /// last cell's background.
+    /// Returns the upper bound of cells written since the row was reset.
+    /// Cells beyond this bound retain the row's trailing background.
     #[inline]
     pub fn occupied(&self) -> usize {
         self.occ.min(self.inner.len())
