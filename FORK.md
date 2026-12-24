@@ -3,7 +3,7 @@
 - Upstream: [alacritty/alacritty](https://github.com/alacritty/alacritty).
 - Base: `94e7c8874e526b1e67b349d9ba30ddf81669119e`
   (Alacritty 0.17.0; terminal library 0.26.0).
-- Merged upstream `master` through `791efff6d74c66bee390c259e322626ca93aadb6`
+- Merged upstream `master` through `407c3980a89f5e938d0bc3facfa2222fe0af2a79`
   (0.18.0-dev; terminal library 0.26.1-dev), which bounds zero-width
   characters per cell and the Kitty keyboard mode stack.
 - Original library archive SHA-256:
